@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "repo-g4ke2eel"
+version = "0.1.0"
+description = "A utility library with math, string, validation, and data-structure helpers."
+requires-python = ">=3.9"
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "pytest-cov>=4.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=src/repo_g4ke2eel --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["src/repo_g4ke2eel"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 0
