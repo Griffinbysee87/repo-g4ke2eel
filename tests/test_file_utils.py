@@ -63,8 +63,13 @@ class TestReadWriteJson:
     def test_read_invalid_json(self, tmp_dir):
         path = os.path.join(tmp_dir, "bad.json")
         write_text(path, "not valid json{{{")
-        with pytest.raises(json.JSONDecodeError):
+        with pytest.raises(json.JSONDecodeError, match="Invalid JSON in"):
             read_json(path)
+
+    def test_write_unserializable_data(self, tmp_dir):
+        path = os.path.join(tmp_dir, "bad.json")
+        with pytest.raises(TypeError, match="Cannot serialize data to JSON"):
+            write_json(path, {1, 2, 3})
 
 
 # --- list_files ---

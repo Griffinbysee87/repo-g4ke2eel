@@ -25,12 +25,24 @@ def write_text(filepath: str, content: str, encoding: str = "utf-8") -> None:
 def read_json(filepath: str) -> Any:
     """Read and parse a JSON file."""
     text = read_text(filepath)
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise json.JSONDecodeError(
+            f"Invalid JSON in {filepath}: {exc.msg}",
+            exc.doc,
+            exc.pos,
+        ) from exc
 
 
 def write_json(filepath: str, data: Any, indent: int = 2) -> None:
     """Write data to a JSON file."""
-    content = json.dumps(data, indent=indent) + "\n"
+    try:
+        content = json.dumps(data, indent=indent) + "\n"
+    except (TypeError, ValueError) as exc:
+        raise TypeError(
+            f"Cannot serialize data to JSON for {filepath}: {exc}"
+        ) from exc
     write_text(filepath, content)
 
 

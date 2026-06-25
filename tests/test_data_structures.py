@@ -124,6 +124,10 @@ class TestFlatten:
     def test_deeply_nested(self):
         assert flatten([[[1]], [[2]]]) == [1, 2]
 
+    def test_non_list_raises(self):
+        with pytest.raises(TypeError, match="Expected list"):
+            flatten("not a list")
+
 
 # --- chunk ---
 
@@ -147,6 +151,14 @@ class TestChunk:
         with pytest.raises(ValueError, match="Chunk size must be positive"):
             chunk([1], 0)
 
+    def test_non_list_raises(self):
+        with pytest.raises(TypeError, match="Expected list"):
+            chunk("not a list", 2)
+
+    def test_non_int_size_raises(self):
+        with pytest.raises(TypeError, match="Expected int for size"):
+            chunk([1, 2], 2.5)
+
 
 # --- unique ---
 
@@ -167,6 +179,14 @@ class TestUnique:
         items = [{"a": 1}, {"b": 2}, {"a": 1}]
         result = unique(items)
         assert len(result) == 2
+
+    def test_non_list_raises(self):
+        with pytest.raises(TypeError, match="Expected list"):
+            unique("not a list")
+
+    def test_unhashable_item_raises(self):
+        with pytest.raises(TypeError, match="Unhashable item at index 1"):
+            unique([1, [2, 3], 4])
 
 
 # --- deep_merge ---
@@ -189,6 +209,14 @@ class TestDeepMerge:
         override = {"a": "replaced"}
         assert deep_merge(base, override) == {"a": "replaced"}
 
+    def test_non_dict_base_raises(self):
+        with pytest.raises(TypeError, match="Expected dict for base"):
+            deep_merge("not a dict", {"a": 1})
+
+    def test_non_dict_override_raises(self):
+        with pytest.raises(TypeError, match="Expected dict for override"):
+            deep_merge({"a": 1}, "not a dict")
+
 
 # --- invert_dict ---
 
@@ -198,6 +226,18 @@ class TestInvertDict:
 
     def test_empty(self):
         assert invert_dict({}) == {}
+
+    def test_duplicate_values_raises(self):
+        with pytest.raises(ValueError, match="Duplicate value"):
+            invert_dict({"a": 1, "b": 1})
+
+    def test_unhashable_value_raises(self):
+        with pytest.raises(TypeError, match="Unhashable value"):
+            invert_dict({"a": [1, 2]})
+
+    def test_non_dict_raises(self):
+        with pytest.raises(TypeError, match="Expected dict"):
+            invert_dict("not a dict")
 
 
 # --- group_by ---
@@ -213,8 +253,19 @@ class TestGroupBy:
         assert len(result["fruit"]) == 2
         assert len(result["veggie"]) == 1
 
-    def test_missing_key(self):
+    def test_missing_key_raises(self):
         items = [{"name": "apple"}, {"type": "veggie", "name": "carrot"}]
-        result = group_by(items, "type")
-        assert "" in result
-        assert len(result[""]) == 1
+        with pytest.raises(KeyError, match="Missing grouping key 'type' in item at index 0"):
+            group_by(items, "type")
+
+    def test_non_list_raises(self):
+        with pytest.raises(TypeError, match="Expected list"):
+            group_by("not a list", "key")
+
+    def test_non_dict_item_raises(self):
+        with pytest.raises(TypeError, match="Expected dict at index 1"):
+            group_by([{"a": 1}, "not a dict"], "a")
+
+    def test_non_str_key_raises(self):
+        with pytest.raises(TypeError, match="Expected str for key"):
+            group_by([{"a": 1}], 123)
