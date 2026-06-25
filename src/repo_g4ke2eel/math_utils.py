@@ -3,11 +3,12 @@
 import math
 from typing import List, Optional
 
+from repo_g4ke2eel.common import validate_non_empty, validate_type
+
 
 def factorial(n: int) -> int:
     """Return the factorial of a non-negative integer."""
-    if not isinstance(n, int):
-        raise TypeError(f"Expected int, got {type(n).__name__}")
+    validate_type(n, int)
     if n < 0:
         raise ValueError("Factorial is not defined for negative numbers")
     if n == 0:
@@ -20,8 +21,7 @@ def factorial(n: int) -> int:
 
 def fibonacci(n: int) -> List[int]:
     """Return the first n Fibonacci numbers."""
-    if not isinstance(n, int):
-        raise TypeError(f"Expected int, got {type(n).__name__}")
+    validate_type(n, int)
     if n < 0:
         raise ValueError("n must be non-negative")
     if n == 0:
@@ -36,8 +36,7 @@ def fibonacci(n: int) -> List[int]:
 
 def is_prime(n: int) -> bool:
     """Check whether n is a prime number."""
-    if not isinstance(n, int):
-        raise TypeError(f"Expected int, got {type(n).__name__}")
+    validate_type(n, int)
     if n < 2:
         return False
     if n < 4:
@@ -73,15 +72,13 @@ def lcm(a: int, b: int) -> int:
 
 def mean(values: List[float]) -> float:
     """Return the arithmetic mean of a list of numbers."""
-    if not values:
-        raise ValueError("Cannot compute mean of empty list")
+    validate_non_empty(values, "mean")
     return sum(values) / len(values)
 
 
 def median(values: List[float]) -> float:
     """Return the median of a list of numbers."""
-    if not values:
-        raise ValueError("Cannot compute median of empty list")
+    validate_non_empty(values, "median")
     sorted_vals = sorted(values)
     n = len(sorted_vals)
     mid = n // 2
@@ -92,8 +89,7 @@ def median(values: List[float]) -> float:
 
 def standard_deviation(values: List[float]) -> float:
     """Return the population standard deviation of a list of numbers."""
-    if not values:
-        raise ValueError("Cannot compute standard deviation of empty list")
+    validate_non_empty(values, "standard deviation")
     avg = mean(values)
     variance = sum((x - avg) ** 2 for x in values) / len(values)
     return math.sqrt(variance)

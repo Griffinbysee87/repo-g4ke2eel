@@ -2,13 +2,14 @@
 
 import json
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
+
+from repo_g4ke2eel.common import validate_file_exists, validate_type
 
 
 def read_text(filepath: str, encoding: str = "utf-8") -> str:
     """Read and return the contents of a text file."""
-    if not os.path.isfile(filepath):
-        raise FileNotFoundError(f"File not found: {filepath}")
+    validate_file_exists(filepath)
     with open(filepath, encoding=encoding) as f:
         return f.read()
 
@@ -59,8 +60,7 @@ def list_files(
 
 def file_size(filepath: str) -> int:
     """Return the size of a file in bytes."""
-    if not os.path.isfile(filepath):
-        raise FileNotFoundError(f"File not found: {filepath}")
+    validate_file_exists(filepath)
     return os.path.getsize(filepath)
 
 
@@ -72,8 +72,7 @@ def ensure_directory(path: str) -> str:
 
 def safe_filename(name: str) -> str:
     """Sanitize a string for use as a filename."""
-    if not isinstance(name, str):
-        raise TypeError(f"Expected str, got {type(name).__name__}")
+    validate_type(name, str)
     keep = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
     sanitized = "".join(c if c in keep else "_" for c in name)
     sanitized = sanitized.strip("._")
